@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center text-white mb-4">
+    <h1><i class="fas fa-list"></i> Alle Cannabis Sorten</h1>
+    <p class="lead">Komplette Übersicht aller verfügbaren Sorten</p>
+</div>
+
+{% for category, strain_list in strains.items() %}
+<div class="mb-5">
+    <h2 class="text-white text-center mb-4">
+        {% if category == 'indica' %}<i class="fas fa-moon"></i> Indica Sorten
+        {% elif category == 'sativa' %}<i class="fas fa-sun"></i> Sativa Sorten  
+        {% else %}<i class="fas fa-balance-scale"></i> Hybrid Sorten{% endif %}
+    </h2>
+    
+    <div class="row">
+        {% for strain in strain_list %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card strain-card {{category}}">
+                <div class="card-body">
+                    <h5 class="card-title">{{strain.name}}</h5>
+                    <div class="mb-2">
+                        <span class="badge bg-success">THC: {{strain.thc}}</span>
+                        <span class="badge bg-info">CBD: {{strain.cbd}}</span>
+                        <span class="badge bg-secondary">{{category.title()}}</span>
+                    </div>
+                    
+                    <h6 class="mt-3"><i class="fas fa-smile"></i> Effekte:</h6>
+                    <p class="card-text">{{strain.effects}}</p>
+                    
+                    <h6><i class="fas fa-heartbeat"></i> Medizinische Anwendung:</h6>
+                    <p class="card-text">{{strain.medical}}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

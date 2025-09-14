@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Debug seeds.json</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { font-family: monospace; padding:1rem; }
+    pre  { background:#f0f0f0; padding:1rem; border-radius:4px; }
+  </style>
+</head>
+<body>
+  <h1>Debug: seeds.json laden</h1>
+  <div id="out">lade…</div>
+  <script>
+    const out = document.getElementById('out');
+    fetch('seeds.json?cb=' + Date.now(), {cache:'no-cache'})
+      .then(res => {
+        out.textContent = 'Status: ' + res.status + ' ' + res.statusText;
+        return res.json();
+      })
+      .then(data => {
+        out.innerHTML += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+      })
+      .catch(err => {
+        out.textContent = 'Fehler beim Laden: ' + err;
+        console.error(err);
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center text-white mb-4">
+    <h1><i class="fas fa-leaf"></i> Cannabis Sorten Finder</h1>
+    <p class="lead">Finde die perfekte Cannabis-Sorte für deine Bedürfnisse</p>
+</div>
+
+<div class="search-container">
+    <h3><i class="fas fa-search"></i> Sorten Suchen</h3>
+    <div class="row">
+        <div class="col-md-8">
+            <input type="text" id="searchInput" class="form-control" placeholder="Sorte, Effekt oder medizinische Anwendung suchen..." onkeyup="searchStrains()">
+        </div>
+        <div class="col-md-4">
+            <select id="typeFilter" class="form-select" onchange="searchStrains()">
+                <option value="all">Alle Typen</option>
+                <option value="indica">Indica</option>
+                <option value="sativa">Sativa</option>
+                <option value="hybrid">Hybrid</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="search-container">
+    <h3><i class="fas fa-magic"></i> Empfehlungen erhalten</h3>
+    <div class="row">
+        <div class="col-md-6">
+            <label for="conditionInput" class="form-label">Medizinische Bedingung:</label>
+            <input type="text" id="conditionInput" class="form-control" placeholder="z.B. Schlaflosigkeit, Schmerzen, Stress">
+        </div>
+        <div class="col-md-4">
+            <label for="effectInput" class="form-label">Gewünschter Effekt:</label>
+            <input type="text" id="effectInput" class="form-control" placeholder="z.B. Entspannend, Energetisch">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">&nbsp;</label>
+            <button class="btn btn-primary w-100" onclick="getRecommendations()">
+                <i class="fas fa-magic"></i> Empfehlen
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="searchResults">
+    <div class="text-center text-white mt-5">
+        <p>Verwende die Suchfunktion oder lass dir Empfehlungen geben!</p>
+    </div>
+</div>
+
+<!-- Schnell-Info Karten -->
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card indica">
+            <div class="card-body text-center">
+                <h5><i class="fas fa-moon"></i> Indica</h5>
+                <p>Entspannend und beruhigend. Ideal für Abends und bei Schlafproblemen.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card sativa">
+            <div class="card-body text-center">
+                <h5><i class="fas fa-sun"></i> Sativa</h5>
+                <p>Energetisch und kreativ. Perfekt für Tagsüber und produktive Aktivitäten.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card hybrid">
+            <div class="card-body text-center">
+                <h5><i class="fas fa-balance-scale"></i> Hybrid</h5>
+                <p>Ausgewogene Mischung. Kombiniert das Beste aus beiden Welten.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

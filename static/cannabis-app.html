@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Cannabis App – 70s Mobile</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@400;600&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mustard: #F2D67F; --burnt: #D35400; --olive: #556B2F;
+      --brown: #3D2A1F; --cream: #FFF8DC;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Poppins',sans-serif;background:var(--mustard);color:var(--brown);padding:1rem;}
+    header{text-align:center;background:linear-gradient(90deg,var(--burnt),var(--mustard));padding:1rem;border-radius:8px;margin-bottom:1rem;}
+    header h1{font-family:'Montserrat',sans-serif;font-size:2.8rem;color:var(--cream);}
+    #controls{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1rem;}
+    button{flex:1 1 140px;font-family:'Poppins';font-weight:600;background:var(--burnt);color:var(--cream);
+      border:none;border-radius:6px;padding:1rem;font-size:1.2rem;min-height:50px;box-shadow:2px 2px var(--brown);cursor:pointer;transition:.2s;}
+    button:hover{background:var(--olive);}
+    button:active{transform:scale(.98);}
+    #app{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));}
+    @media(max-width:600px){#app{grid-template-columns:1fr;}}
+    .seed{background:var(--cream);border:2px solid var(--burnt);border-radius:8px;padding:1rem;box-shadow:0 2px 4px rgba(0,0,0,.1);}
+    .seed a{font-weight:600;font-size:1.1rem;color:var(--burnt);text-decoration:none;}
+    .info{margin-top:.5rem;font-family:'Roboto';font-size:.95rem;}
+    .loader{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.3);display:none;
+      align-items:center;justify-content:center;z-index:1000;}
+    .loader.show{display:flex;}
+    .joint{position:relative;width:140px;height:20px;background:#fafafa;border:3px solid #ccc;border-radius:10px;transform:rotate(-10deg);}
+    .joint::before{content:"";position:absolute;left:-15px;top:0;width:30px;height:100%;background:#D3A27D;border-radius:10px 0 0 10px;}
+    .glow{position:absolute;right:6px;top:50%;width:14px;height:14px;background:radial-gradient(circle,#f40 0%,#fff0 70%);border-radius:50%;
+      transform:translateY(-50%);animation:glow .3s infinite alternate;}
+    @keyframes glow{0%{opacity:1;}100%{opacity:.3;}}
+    .ash{position:absolute;right:6px;top:50%;width:6px;height:6px;background:#999;border-radius:50%;transform:translateY(-50%);
+      animation:ash .6s infinite linear;}
+    @keyframes ash{0%{right:6px;opacity:1;}100%{right:15px;opacity:0;}}
+    .smoke{position:absolute;bottom:22px;width:10px;height:10px;background:rgba(200,200,200,.5);border-radius:50%;animation:smoke 2s infinite ease-out;}
+    .smoke1{left:20%;animation-delay:0;} .smoke2{left:45%;animation-delay:.5s;} .smoke3{left:70%;animation-delay:1s;}
+    @keyframes smoke{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-40px) scale(2);opacity:0;}}
+  </style>
+</head>
+<body>
+  <header><h1>Preis pro 1 Cannabis-Samen</h1></header>
+  <div id="controls">
+    <button id="sortPrice">Preis ↑</button>
+    <button id="sortTHC">THC ↓</button>
+    <button id="sortYield">Ertrag ↓</button>
+    <button id="sortTime">Dauer ↑</button>
+    <button id="sortName">Name A→Z</button>
+    <button id="sortBest">Σ Best</button>
+    <button id="refresh">🔄 Suche</button>
+  </div>
+  <div id="loader" class="loader">
+    <div class="joint">
+      <div class="glow"></div>
+      <div class="ash"></div>
+      <div class="smoke smoke1"></div>
+      <div class="smoke smoke2"></div>
+      <div class="smoke smoke3"></div>
+    </div>
+  </div>
+  <div id="app">Lade Daten…</div>
+  <script>
+    let seeds=[]; const app=document.getElementById('app'),loader=document.getElementById('loader');
+    async function loadData(){
+      loader.classList.add('show');
+      try{
+        const res=await fetch('api/seeds?cb='+Date.now(),{cache:'no-cache'});
+        if(!res.ok)throw new Error(res.status);
+        seeds=await res.json(); render(seeds);
+      }catch(e){app.textContent='Fehler: '+e;}finally{loader.classList.remove('show');}
+    }
+    function render(list){
+      app.innerHTML='';
+      if(!Array.isArray(list)||!list.length)return app.textContent='Keine Daten.';
+      list.forEach(s=>{
+        const d=document.createElement('div');d.className='seed';
+        const a=document.createElement('a');a.href=s.link;a.textContent=s.name;a.target='_blank';d.appendChild(a);
+        const info=document.createElement('div');info.className='info';
+        info.textContent=`Preis: ${s.unit_price} • THC: ${s.thc_content||'-'}% • Ertrag: ${s.yield||'-'} • Dauer: ${s.growth_time||'-'} Tage`;
+        d.appendChild(info);app.appendChild(d);
+      });
+    }
+    const num=v=>parseInt((v||'').replace(/\D+/g,''))||0;
+    document.getElementById('sortPrice').onclick=()=>
+      render([...seeds].sort((a,b)=>parseFloat(a.unit_price.replace(',','.'))-parseFloat(b.unit_price.replace(',','.'))));
+    document.getElementById('sortTHC').onclick=()=>
+      render([...seeds].sort((a,b)=>(b.thc_content||0)-(a.thc_content||0)));
+    document.getElementById('sortYield').onclick=()=>
+      render([...seeds].sort((a,b)=>num(b.yield)-num(a.yield)));
+    document.getElementById('sortTime').onclick=()=>
+      render([...seeds].sort((a,b)=>(a.growth_time||1e9)-(b.growth_time||1e9)));
+    document.getElementById('sortName').onclick=()=>
+      render([...seeds].sort((a,b)=>a.name.localeCompare(b.name)));
+    document.getElementById('sortBest').onclick=()=>
+      render([...seeds].sort((a,b)=>{
+        const pa=parseFloat(a.unit_price.replace(',','.'))||1e9,
+              pb=parseFloat(b.unit_price.replace(',','.'))||1e9;
+        if(pa!==pb)return pa-pb;
+        const ta=a.growth_time||1e9,tb=b.growth_time||1e9;
+        if(ta!==tb)return ta-tb;
+        return num(b.yield)-num(a.yield);
+      }));
+    document.getElementById('refresh').onclick=loadData;
+    if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js');
+    loadData();
+  </script>
+</body>
+</html>
